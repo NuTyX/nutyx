@@ -690,7 +690,7 @@ fi
 	CHROOT="$CR util-linux"
 unset CR
 [ -z "$URL" ] && URL="https://download.nutyx.org"
-[ -z "$VERSION" ] || DEPOT_OS+="-$VERSION"
+[ "$VERSION" == "${OS_STABLE}" ] || DEPOT_OS+="-$VERSION"
 
 [ -z "$KERNEL" ] && KERNEL="kernel"
 [ "$KERNEL" == "NONE" ] && KERNEL="none"
@@ -724,7 +724,7 @@ if [ -d $LFS/usr/lib/modules ]; then
 else
 	VERSION_KERNEL=${KERNEL/*-/}
 fi
-[ "$VERSION_KERNEL" == "kernel" ] && VERSION_KERNEL="stable"
+[ "$VERSION_KERNEL" == "kernel" ] && VERSION_KERNEL="${OS_STABLE}"
 if [ ! -z $ISO ]; then
 	ISO=${ISO^^}
 	case ${ISO} in
@@ -1203,7 +1203,7 @@ menuentry \"$VERSION_NUTYX $ISO (UEFI) debug live copied to RAM\" {
         initrd /boot/initrd-${VERSION_KERNEL}
 }" > boot/grub/grub.cfg
 
-for FILE in kernel-stable initrd-stable
+for FILE in kernel-${OS_STABLE} initrd-${OS_STABLE}
 do
         [ -f isolinux/$FILE ] && mv -v isolinux/$FILE boot/
 done
@@ -1271,5 +1271,7 @@ readonly OS_NAME=nutyx
 readonly RELEASE=1
 COMMAND="$(basename $0)"
 DEPOT_OS=os
+OS_STABLE="stable"
+
 PATH=/usr/sbin:/usr/bin:/bin
 main "$@"
