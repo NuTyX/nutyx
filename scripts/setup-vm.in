@@ -26,14 +26,12 @@ show_help () {
   echo "usage: $COMMAND [options]"
   echo "options"
   echo ""
-  echo "   -V, --verbose   $(gettext "Verbose mode")"
-  echo "   -c, --config    $(gettext "Config a virtual machine")"
   echo "   -h, --help      $(gettext "Show this help")"
   echo "   -v, --version   $(gettext "Show the version")"
 }
 config_vm() {
   mkdir -p ${_FULLPATHNAME}
-  rm -f ${_FULLPATHNAME}/${_NAME}.var
+  rm -f ${_FULLPATHNAME}/${CONFIG_FILE}
   setup_disk_size
   select_bios_or_uefi_vm
   check_if_first_disk
@@ -63,11 +61,11 @@ setup_number_of_cores() {
   read coresquery
   if [[ -z $coresquery ]]; then
     cores=2
-    $ECHOCMD "NUMBER_OF_CORES=$cores" >> ${_FULLPATHNAME}/${_NAME}.var
+    $ECHOCMD "NUMBER_OF_CORES=$cores" >> ${_FULLPATHNAME}/${CONFIG_FILE}
     print_success "$(gettext "The number of cores allocated to the VM will be") $cores"
   else
     cores=$coresquery
-    $ECHOCMD "NUMBER_OF_CORES=$cores" >> ${_FULLPATHNAME}/${_NAME}.var
+    $ECHOCMD "NUMBER_OF_CORES=$cores" >> ${_FULLPATHNAME}/${CONFIG_FILE}
     print_success "$(gettext "The number of cores allocated to the VM will be") $cores"
   fi
 }
@@ -97,7 +95,7 @@ setup_cpu() {
       setup_cpu
       ;;
   esac
-  $ECHOCMD "CPU_TYPE=$cpu" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "CPU_TYPE=$cpu" >> ${_FULLPATHNAME}/${CONFIG_FILE}
   if [ "$cpu" == "host" ]; then
     print_success "$(gettext "The host CPU will be used")"
   else
@@ -111,12 +109,12 @@ setup_tablet() {
   case $tabletquery in
     Y|y|yes)
       tablet="-device usb-tablet"
-      $ECHOCMD "TABLET_POINTER=YES" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "TABLET_POINTER=YES" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       print_success "$(gettext "The tablet pointer support is activated")"
       ;;
     N|n|no)
       tablet=""
-      $ECHOCMD "TABLET_POINTER=NONE" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "TABLET_POINTER=NONE" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       print_success "$(gettext "The tablet pointer support is not activated")"
       ;;
     exit)
@@ -166,7 +164,7 @@ case $displayquery in
     esac
     ;;
 esac
-$ECHOCMD "SOUND_CARD_TYPE=${sndhw}" >> ${_FULLPATHNAME}/${_NAME}.var
+$ECHOCMD "SOUND_CARD_TYPE=${sndhw}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
 if [ "$sndhw" == "NONE" ]; then
   print_success "$(gettext "No sound card")"
 else
@@ -181,20 +179,20 @@ setup_vga() {
   case $vgaquery in
     virtio|Virtio|VIRTIO)
       vga=virtio
-      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "VGA_MEMORY_SIZE=512M" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "VGA_MEMORY_SIZE=512M" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       print_info "$(gettext "Do you want OpenGL support, yes or no (by default)")"
       read glquery
       [[ -z $glquery ]] && glquery=N
       case $glquery in
         Y|y|O|o|yes)
           gl="-display sdl,gl=on"
-          $ECHOCMD "GL_ACCELERATION=YES" >> ${_FULLPATHNAME}/${_NAME}.var
+          $ECHOCMD "GL_ACCELERATION=YES" >> ${_FULLPATHNAME}/${CONFIG_FILE}
           print_success "$(gettext "OpenGL acceleration is enabled in the VM")"
           ;;
         N|n|no)
           gl=""
-          $ECHOCMD "GL_ACCELERATION=NO" >> ${_FULLPATHNAME}/${_NAME}.var
+          $ECHOCMD "GL_ACCELERATION=NO" >> ${_FULLPATHNAME}/${CONFIG_FILE}
           print_success "$(gettext "No OpenGL acceleration of the VM")"
           ;;
         *)
@@ -206,21 +204,21 @@ setup_vga() {
       ;;
     std)
       vga=std
-      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       ;;
     cirrus)
       vga=cirrus
-      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "VGA_MEMORY_SIZE=8M" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "VGA_MEMORY_SIZE=8M" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       ;;
     qxl)
       vga=qxl
-      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "VGA_MEMORY_SIZE=512M" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "VGA_HARDWARE_TYPE=$vga" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "VGA_MEMORY_SIZE=512M" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       display="spice"
-      $ECHOCMD "VGA_DISPLAY_TYPE=$display" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${_NAME}.var
+      $ECHOCMD "VGA_DISPLAY_TYPE=$display" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       print_success "$(gettext "The output of the VM will be in SPICE and CG QXL used")"
       ;;
     exit)
@@ -242,7 +240,7 @@ setup_display() {
     case $displayquery in
       local)
         display="-display gtk"
-        $ECHOCMD "VGA_DISPLAY_TYPE=gtk" >> ${_FULLPATHNAME}/${_NAME}.var
+        $ECHOCMD "VGA_DISPLAY_TYPE=gtk" >> ${_FULLPATHNAME}/${CONFIG_FILE}
         print_success "$(gettext "The VM will be displayed on your screen")"
         print_info "$(gettext "Want a full screen graphics output ? (yes, no (default choice)")"
         read fullscreenquery
@@ -250,45 +248,45 @@ setup_display() {
         case $fullscreenquery in
           YES|yes|y|Y)
             print_success "$(gettext "The VM will be displayed in full screen mode")"
-            $ECHOCMD "LOCAL_FULLSCREEN=yes" >> ${_FULLPATHNAME}/${_NAME}.var
+            $ECHOCMD "LOCAL_FULLSCREEN=yes" >> ${_FULLPATHNAME}/${CONFIG_FILE}
             ;;
           NO|no|n|N)
             print_success "$(gettext "The VM will be displayed standard mode")"
-            $ECHOCMD "LOCAL_FULLSCREEN=no" >> ${_FULLPATHNAME}/${_NAME}.var
+            $ECHOCMD "LOCAL_FULLSCREEN=no" >> ${_FULLPATHNAME}/${CONFIG_FILE}
             ;;
           *)
             print_success "$(gettext "Can't understand, fallback to no full screen")"
-            $ECHOCMD "LOCAL_FULLSCREEN=no" >> ${_FULLPATHNAME}/${_NAME}.var
+            $ECHOCMD "LOCAL_FULLSCREEN=no" >> ${_FULLPATHNAME}/${CONFIG_FILE}
             ;;
         esac
         ;;
       vnc)
         if [[ -n "$gl" ]]; then
           print_warning "$(gettext "OpenGL acceleration is not available in VNC")"
-          sed -e "s/GL_ACCELERATION=YES/GL_ACCELERATION=NO/" -i ${_FULLPATHNAME}/${_NAME}.var
+          sed -e "s/GL_ACCELERATION=YES/GL_ACCELERATION=NO/" -i ${_FULLPATHNAME}/${CONFIG_FILE}
         fi
-        $ECHOCMD "VGA_DISPLAY_TYPE=vnc" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "REMOTE_PORT=0:0" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "VNC_LAYOUT=fr" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "DISPLAY_OPTS=" >> ${_FULLPATHNAME}/${_NAME}.var
+        $ECHOCMD "VGA_DISPLAY_TYPE=vnc" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "REMOTE_PORT=0:0" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "VNC_LAYOUT=fr" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "DISPLAY_OPTS=" >> ${_FULLPATHNAME}/${CONFIG_FILE}
         print_success "$(gettext "The output of the VM will be in VNC localhost: 0, keyboard in FR layout")"
         ;;
       spice)
         if [[ -n "$gl" ]]; then
           print_warning "$(gettext "OpenGL acceleration is not available in Spice")"
-          sed -e "s/GL_ACCELERATION=YES/GL_ACCELERATION=NO/" -i ${_FULLPATHNAME}/${_NAME}.var
+          sed -e "s/GL_ACCELERATION=YES/GL_ACCELERATION=NO/" -i ${_FULLPATHNAME}/${CONFIG_FILE}
         fi
         display="-spice port=5900,disable-ticketing=on"
-        $ECHOCMD "VGA_DISPLAY_TYPE=spice" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${_NAME}.var
+        $ECHOCMD "VGA_DISPLAY_TYPE=spice" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${CONFIG_FILE}
         print_success "$(gettext "The output of the VM will be in SPICE, port 5900")"
         ;;
       egl-headless)
         display="-spice port=5900,disable-ticketing=on"
-        $ECHOCMD "VGA_DISPLAY_TYPE=egl-headless" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${_NAME}.var
-        $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${_NAME}.var
+        $ECHOCMD "VGA_DISPLAY_TYPE=egl-headless" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "REMOTE_PORT=5900" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+        $ECHOCMD "DISPLAY_OPTS=disable-ticketing=on" >> ${_FULLPATHNAME}/${CONFIG_FILE}
         print_success "$(gettext "The output of the VM will be in SPICE, port 5900, 3D acceleration")"
         ;;
       exit)
@@ -324,8 +322,8 @@ setup_network() {
       setup_network
       ;;
   esac
-  $ECHOCMD "NETWORK_HARDWARE_TYPE=$net" >> ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "NETWORK_TYPE=user" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "NETWORK_HARDWARE_TYPE=$net" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+  $ECHOCMD "NETWORK_TYPE=user" >> ${_FULLPATHNAME}/${CONFIG_FILE}
   print_success "$(gettext "The network will have") $net $(gettext "as a device")"
 }
 
@@ -335,7 +333,7 @@ setup_memory() {
   read memquery
   [[ -z $memquery ]] && memquery=2G
   print_success "$(gettext "The VM will use") $memquery $(gettext "from RAM")"
-  $ECHOCMD "SYSTEM_MEMORY_SIZE=$memquery" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "SYSTEM_MEMORY_SIZE=$memquery" >> ${_FULLPATHNAME}/${CONFIG_FILE}
 }
 
 check_distro_setup() {
@@ -353,20 +351,8 @@ check_distro_setup() {
   throw_error "${_FULLISOPATH} $(gettext "does not exist, \
 please create it and put your ISOS there")"
 }
-setup_vm_name() {
-  print_info "$(gettext "What is the name of the virtual machine \
-you want to create or run (Without spaces) ?")"
-  $LSBIN --color=auto ${_VM_FOLDER}
-  read _NAME
-  print_success "$(gettext "The name of the VM will be") ${_NAME}"
-
-  _FULLPATHNAME=${_VM_FOLDER}/${_NAME}
-}
 check_config_or_start() {
-  source ${_FULLPATHNAME}/${_NAME}.var 2>&1 > /dev/null
-  if [[ $ALREADY_RUN == yes ]]; then
-    start_qemu
-  else
+  if [[ ! -f ${_FULLPATHNAME}/${CONFIG_FILE} ]]; then
     setup_disk_size
     select_bios_or_uefi_vm
     check_if_first_disk
@@ -379,8 +365,9 @@ check_config_or_start() {
     setup_display
     setup_soundhw
     setup_tablet
-    start_qemu
   fi
+  source ${_FULLPATHNAME}/${CONFIG_FILE}
+  start_vm ${_NAME}
 }
 setup_disk_size() {
   print_info "$(gettext "What size disk (30G by default)\
@@ -409,29 +396,28 @@ select_bios_or_uefi_vm() {
 }
 create_vm_uefi() {
   local CREATE_STATE VERB
-  _OVMF_CHECK=$(find /usr/share -iname "OVMF_VARS.fd")
+  _OVMF_CHECK=$(find /usr/share -iname "${OVMF_VARS}")
   [[ -z ${_OVMF_CHECK} ]] && \
    throw_error "$(gettext "Please install OVMF or related package to create VM with UEFI")"
   [[ $VERBOSE == yes ]] && VERB="-v"
   mkdir -p $VERB ${_FULLPATHNAME}
-  $ECHOCMD "ALREADY_RUN=no" > ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "MONITOR=stdio" >> ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "MACHINE_NAME=${_NAME}" >> ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "BIOS_TYPE_INFO=UEFI" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "MONITOR=stdio" > ${_FULLPATHNAME}/${CONFIG_FILE}
+  $ECHOCMD "MACHINE_NAME=${_NAME}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+  $ECHOCMD "BIOS_TYPE_INFO=UEFI" >> ${_FULLPATHNAME}/${CONFIG_FILE}
   VERB=""
-  if [[ ! -f ${_FULLPATHNAME}/${_NAME}.qcow2 ]]; then
+  if [[ ! -f ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ]]; then
     [[ $VERBOSE == yes ]] || VERB="-q"
-    ${_QEMU_IMG_BIN} create $VERB -f qcow2 ${_FULLPATHNAME}/${_NAME}.qcow2 ${_SIZE}
+    ${_QEMU_IMG_BIN} create $VERB -f ${DISK_EXT} ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ${_SIZE}
     CREATE_STATE=$?
     VERB=""
     if [[ $CREATE_STATE -eq 0 ]]; then
       [[ $VERBOSE == yes ]] && \
-      print_success "${_QEMU_IMG_BIN} create -f qcow2 ${_FULLPATHNAME}/${_NAME}.qcow2 ${_SIZE}"
-      $ECHOCMD "HDD1_NAME=${_FULLPATHNAME}/${_NAME}.qcow2" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "HDD1_SIZE_INFO=${_SIZE}" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "OVMF_VAR_DISK_INFO=${_FULLPATHNAME}/OVMF_VARS_${_NAME}.fd" >> ${_FULLPATHNAME}/${_NAME}.var
+      print_success "${_QEMU_IMG_BIN} create -f ${DISK_EXT} ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ${_SIZE}"
+      $ECHOCMD "HDD1_NAME=${DISK_NAME}.${DISK_EXT}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "HDD1_SIZE_INFO=${_SIZE}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "OVMF_VAR_DISK_INFO=${OVMF_VARS}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
       [[ $VERBOSE == yes ]] && VERB="-v"
-      cp $VERB $EFIVARS ${_FULLPATHNAME}/OVMF_VARS_${_NAME}.fd
+      cp $VERB $EFIVARS ${_FULLPATHNAME}/${OVMF_VARS}
     else
       throw_error "$(gettext "The command") ${_QEMU_IMG_BIN} $(gettext "did not execute correctly")"
     fi
@@ -443,21 +429,20 @@ create_vm_bios() {
   local VERB
   [[ $VERBOSE == yes ]] && VERB="-v"
   mkdir -p $VERB ${_FULLPATHNAME}
-  $ECHOCMD "ALREADY_RUN=no" > ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "MONITOR=stdio" >> ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "MACHINE_NAME=${_NAME}" >> ${_FULLPATHNAME}/${_NAME}.var
-  $ECHOCMD "BIOS_TYPE_INFO=BIOS" >> ${_FULLPATHNAME}/${_NAME}.var
-  if [[ ! -f ${_FULLPATHNAME}/${_NAME}.qcow2 ]]; then
+  $ECHOCMD "MONITOR=stdio" > ${_FULLPATHNAME}/${CONFIG_FILE}
+  $ECHOCMD "MACHINE_NAME=${_NAME}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+  $ECHOCMD "BIOS_TYPE_INFO=BIOS" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+  if [[ ! -f ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ]]; then
     [[ $VERBOSE == yes ]] || VERB="-q"
-    ${_QEMU_IMG_BIN} create $VERB -f qcow2 ${_FULLPATHNAME}/${_NAME}.qcow2 ${_SIZE}
+    ${_QEMU_IMG_BIN} create $VERB -f ${DISK_EXT} ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ${_SIZE}
     CREATE_STATE=$?
     VERB=""
     if [[ $CREATE_STATE -eq 0 ]]; then
       [[ $VERBOSE == yes ]] && \
-      print_success "${_QEMU_IMG_BIN} create -f qcow2 ${_FULLPATHNAME}/${_NAME}.qcow2 ${_SIZE}"
-      $ECHOCMD "HDD1_NAME=${_FULLPATHNAME}/${_NAME}.qcow2" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "HDD1_SIZE_INFO=${_SIZE}" >> ${_FULLPATHNAME}/${_NAME}.var
-      $ECHOCMD "OVMF_VAR_DISK_INFO=NONE" >> ${_FULLPATHNAME}/${_NAME}.var
+      print_success "${_QEMU_IMG_BIN} create -f ${DISK_EXT} ${_FULLPATHNAME}/${DISK_NAME}.${DISK_EXT} ${_SIZE}"
+      $ECHOCMD "HDD1_NAME=${DISK_NAME}.${DISK_EXT}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "HDD1_SIZE_INFO=${_SIZE}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
+      $ECHOCMD "OVMF_VAR_DISK_INFO=NONE" >> ${_FULLPATHNAME}/${CONFIG_FILE}
     else
       throw_error "$(gettext "The command") ${_QEMU_IMG_BIN} $(gettext "did not execute correctly")"
     fi
@@ -488,7 +473,7 @@ check_if_first_disk() {
       check_if_first_disk
       ;;
   esac
-  $ECHOCMD "HDD1_CONTROLLER_TYPE=${_IF_QUERY}" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "HDD1_CONTROLLER_TYPE=${_IF_QUERY}" >> ${_FULLPATHNAME}/${CONFIG_FILE}
   print_success "$(gettext "The disk interface will be") $TYPE"
 }
 setup_cdrom() {
@@ -497,7 +482,7 @@ setup_cdrom() {
   read cdrom
   if [[ ! -z $cdrom ]]; then
     if [[ -f ${_FULLISOPATH}/$cdrom ]]; then
-      iso="${_FULLISOPATH}/$cdrom"
+      iso="$cdrom"
       print_success "$(gettext "ISO file iso / $ cdrom will be used")"
     else
       print_warning "$(gettext "ISO file does not exist")"
@@ -508,20 +493,21 @@ setup_cdrom() {
     iso="NONE"
     print_success "$(gettext "No CD-Rom")"
   fi
-  $ECHOCMD "ISO_FILE=$iso" >> ${_FULLPATHNAME}/${_NAME}.var
+  $ECHOCMD "ISO_FILE=$iso" >> ${_FULLPATHNAME}/${CONFIG_FILE}
 }
 
 start_qemu() {
-  source ${_FULLPATHNAME}/${_NAME}.var
+  source ${_FULLPATHNAME}/${CONFIG_FILE}
   start_vm ${_NAME}
-  [[ $ALREADY_RUN == no ]] && \
-  sed -e "/ALREADY_RUN/s/no/yes/" -i ${_FULLPATHNAME}/${_NAME}.var
 }
-
-start_vm() {
-  setup_vm_name
-  check_cdrom
-  check_config_or_start
+list_vm() {
+  printf "\n "
+  for i in $($LSBIN ${_VM_FOLDER})
+  do
+     [ "$i" == "iso" ] && continue
+     $ECHOCMD -n "${GREEN}$i ${NORMAL}"
+  done
+  printf "\n\n"
 }
 parse_arguments() {
 while [ "$1" ]; do
@@ -534,18 +520,6 @@ while [ "$1" ]; do
       echo "$COMMAND $VERSION"
       exit 0
       ;;
-    -V|--verbose)
-      VERBOSE="yes"
-      shift
-      ;;
-    -c|--config)
-      shift
-      [[ -z $1 ]] && throw_error "$(gettext "No name specified")"
-      _NAME=$1
-      _FULLPATHNAME=${_VM_FOLDER}/${_NAME}
-      CONFIG_MODE="yes"
-      shift
-      ;;
     -*)
       throw_error "$(basename $0) $1: $(gettext "invalid option")"
       ;;
@@ -554,29 +528,30 @@ while [ "$1" ]; do
       ;;
   esac
 done
-[[ $CONFIG_MODE == "yes" ]] && config_vm
 if [[ $# -lt 1 ]]; then
-  ls --color=auto ${_VM_FOLDER}
+  list_vm
   print_warning "$(gettext "The only argument is missing, what is the VM you want to start ?")"
   read _NAME
-  _FULLPATHNAME=${_VM_FOLDER}/${_NAME}
+  if [[ -z ${_NAME} ]]; then
+    print_warning "$(gettext "No name specified")"
+    exit 0
+  fi
 else
   _NAME=$1
-  _FULLPATHNAME=${_VM_FOLDER}/${_NAME}
 fi
+_FULLPATHNAME=${_VM_FOLDER}/${_NAME}
 }
 check_configfile() {
-  [[ ! -f ${_FULLPATHNAME}/${_NAME}.var ]] && \
-  throw_error "${_FULLPATHNAME}/${_NAME}.var \
-$(gettext "VM configuration file does not exist, please pass --config  argument to create it")"
+  [[ ! -f ${_FULLPATHNAME}/${CONFIG_FILE} ]] && \
+  config_vm
 
-  source ${_FULLPATHNAME}/${_NAME}.var
+  source ${_FULLPATHNAME}/${CONFIG_FILE}
   print_success "$(gettext "The disk") $HDD1_NAME \
 $(gettext "will be used for the VM, the VM will boot in") $BIOS_TYPE_INFO\n\
 $(gettext "The iso image") $ISO_FILE $(gettext "is attached to the VM")"
 }
 check_hdd1_file() {
-  [[ ! -f $HDD1_NAME ]] &&  \
+  [[ ! -f ${_FULLPATHNAME}/$HDD1_NAME ]] &&  \
   throw_error "$(gettext "The VM hard disk") $HDD1_NAME \
   $(gettext "does not exist, please pass --config to create it")"
 }
@@ -599,7 +574,7 @@ select_uefi_bios_cli() {
 case $BIOS_TYPE_INFO in
   uefi|UEFI)
     _UEFI_CODE_CMDLINE="-drive if=pflash,format=raw,readonly=on,file=/usr/share/ovmf/x64/OVMF_CODE.fd"
-    _UEFI_VAR_CMDLINE="-drive if=pflash,format=raw,file=$OVMF_VAR_DISK_INFO"
+    _UEFI_VAR_CMDLINE="-drive if=pflash,format=raw,file=${_FULLPATHNAME}/$OVMF_VAR_DISK_INFO"
     ;;
   *)
     _UEFI_CMDLINE=""
@@ -613,7 +588,7 @@ setup_iso_disk_cli() {
       _ISO_CMDLINE=""
       ;;
     *)
-      _ISO_CMDLINE="-drive file=$ISO_FILE,media=cdrom,if=ide"
+      _ISO_CMDLINE="-drive file=${_FULLISOPATH}/$ISO_FILE,media=cdrom,if=ide"
       ;;
   esac
 }
@@ -677,12 +652,13 @@ print_info "$(gettext "Command line summary:")"
 
 cat << EOF
 
+-name ${_NAME}
 -M q35 -m $SYSTEM_MEMORY_SIZE -cpu $CPU_TYPE -smp cores=$NUMBER_OF_CORES
 -device $NETWORK_HARDWARE_TYPE,netdev=net0 -netdev $NETWORK_TYPE,id=net0
 -device virtio-balloon
 ${_UEFI_CODE_CMDLINE}
 ${_UEFI_VAR_CMDLINE}
--drive file=$HDD1_NAME,if=$HDD1_CONTROLLER_TYPE
+-drive file=${_FULLPATHNAME}/$HDD1_NAME,if=$HDD1_CONTROLLER_TYPE
 $HDD1_CONTROLLER_EXTRA
 ${ADD_HDD2}
 ${ADD_HDD3}
@@ -702,13 +678,14 @@ EOF
 $QEMU_BIN -enable-kvm \
   -M q35 \
   -m $SYSTEM_MEMORY_SIZE \
+  -name ${_NAME} \
   -cpu $CPU_TYPE \
   -smp cores=$NUMBER_OF_CORES \
   -device $NETWORK_HARDWARE_TYPE,netdev=net0 \
   -netdev $NETWORK_TYPE,id=net0 \
   -device virtio-balloon \
   ${_UEFI_CODE_CMDLINE} ${_UEFI_VAR_CMDLINE} \
-  -drive file=${HDD1_NAME},if=${HDD1_CONTROLLER_TYPE,,} \
+  -drive file=${_FULLPATHNAME}/${HDD1_NAME},if=${HDD1_CONTROLLER_TYPE,,} \
   $HDD1_CONTROLLER_EXTRA \
   ${ADD_HDD2} \
   ${ADD_HDD3} \
@@ -749,10 +726,14 @@ QEMU_BIN=$(which qemu-system-x86_64)
 ECHOBIN=$(which echo)
 ECHOCMD="$ECHOBIN -e"
 LSBIN=$(which ls)
+CONFIG_FILE=config.txt
+DISK_NAME="disk"
+DISK_EXT="qcow2"
+OVMF_VARS="OVMF_VARS.fd"
 _NAME=$1
 _VM_FOLDER=$HOME/VM-qemu
 _FULLISOPATH=${_VM_FOLDER}/iso
-EFIVARS=/usr/share/ovmf/x64/OVMF_VARS.fd
+EFIVARS=/usr/share/ovmf/x64/${OVMF_VARS}
 
 main "$@"
 
