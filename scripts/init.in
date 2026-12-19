@@ -361,6 +361,7 @@ done
 # [ -z $root ] && echo "This is an ISO/Maintenance else it is an initrd
 # live mode is only possible in ISO mode (or maintenance )
 # Sleep after load of the modules
+/usr/bin/syslogd -O /var/log/install.log
 do_start_udev
 if [ -n "$rootdelay" ]; then
 	[ "$verbose" == "no" ] || printf "Wait  %s second(s) ...\n" $rootdelay
