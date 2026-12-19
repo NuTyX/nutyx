@@ -1677,9 +1677,8 @@ install_nutyx() {
 			cp -av /$FILE  ${2}/$FILE &> /dev/tty3
 		fi
 	done
-	if [ -f /etc/locale/locale-archive ]; then
-		rm -fv ${2}/usr/lib/locale &> /dev/tty3
-		cp -av /etc/locale ${2}/usr/lib/ &> /dev/tty3
+	if [ -f /usr/lib/locale/locale-archive ]; then
+		cp -av /usr/lib/locale/locale-archive ${2}/usr/lib/locale &> /dev/tty3
 	fi
 	# Kernel and initrd
 	cp -av ${1}/boot/kernel* ${2}/boot/ &> /dev/tty3
