@@ -2461,7 +2461,7 @@ cleanup() {
 }
 top_loop() {
 	check_font
-	[ ! -f ${LOCALE} ] && \
+	[ ! -f ${LOCALECONF} ] && \
 		LANG=de_CH.utf-8 setup_language
 	[ -f ${LOCALE} ] &&  . ${LOCALE}
 	if [ "$SETUP_INITRD" = "yes" ]; then

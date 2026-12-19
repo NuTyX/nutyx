@@ -265,6 +265,14 @@ fi
 export INPUTRC
 EOF
 }
+generate_i18n_sh() {
+FILE="${LFS}/etc/profile.d/i18n.sh"
+[ -f $FILE ] && return
+cat > $FILE << "EOF"
+# Setup the default locale.
+export LANG=C.UTF-8
+EOF
+}
 generate_extrapaths_sh() {
 FILE="${LFS}/etc/profile.d/extrapaths.sh"
 [ -f $FILE ] && return
@@ -801,15 +809,6 @@ if [ "$ARCH" != "x86_64" ]; then
  >>> This arch ($ARCH) is not supported"
 fi
 }
-create_locale_link() {
-local OPTION
-[ -z $QUIET ] && OPTION="--verbose"
-[ ! -d ${LFS}/etc/locale ] && mkdir -p ${LFS}/etc/locale
-if [ -d ${LFS}/usr/lib/locale ]; then
-	rm -r ${LFS}/usr/lib/locale
-	ln -s $OPTION /etc/locale/ ${LFS}/usr/lib/locale
-fi
-}
 make_directories() {
 mkdir -p ${LFS}/{dev,sys,proc,run,tmp,srv,mnt,etc}
 mkdir -p ${LFS}/var/tmp
@@ -883,6 +882,7 @@ install_configuration_files() {
 	generate_hosts
 	generate_inputrc
 	generate_shells
+	generate_i18n_sh
 	generate_dircolors_sh
 	generate_extrapaths_sh
 	generate_readline_sh
@@ -988,7 +988,6 @@ exit 0" > $LFS/$SETUP_FILE
 				check_root
 				mkdir -p $LFS
 				make_directories
-				create_locale_link
 				install_configuration_files
 				exit 0;;
 			-v|--version)
@@ -1251,7 +1250,6 @@ main() {
 	download_pkgadd
 	mkdir -p ${LFS}/var/lib/pkg/DB
 	install_chroot
-	create_locale_link
 	make_directories
 	install_configuration_files
 	generate_setupfile
