@@ -694,6 +694,8 @@ if [ -z "$CHROOT" ]; then
 else
 	CHROOT="$CR $CHROOT"
 fi
+[ -z "$VERSION" ] && VERSION="${OS_STABLE}"
+
 [ "$ARCH" = "i686" -a "$HOST_ARCH" = "x86_64" ] && \
 	CHROOT="$CR util-linux"
 unset CR
