@@ -13,12 +13,15 @@ Documentation=man:ifup(8)
 DefaultDependencies=no
 After=systemd-tmpfiles-setup.service
 Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 Environment=HOME=/root
 WorkingDirectory=-/root
 ExecStart=-/usr/bin/setup-nutyx start
+ExecStop=/usr/bin/setup-nutyx stop
 StandardInput=tty-force
 StandardOutput=inherit
 StandardError=inherit
